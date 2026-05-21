@@ -12,7 +12,7 @@
     
     <meta name="csrf-token" content="{{ csrf_token() }}">
     
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         * {
             font-family: 'Inter', sans-serif;
@@ -858,7 +858,7 @@
                 <p class="text-gray-400 max-w-lg mx-auto text-lg font-medium italic">"Great things in business are never done by one person. They're done by a team of people."</p>
             </div>
             
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
                 <!-- Aryan's Card -->
                 <div class="group bg-white/5 backdrop-blur-2xl border border-white/10 rounded-[3rem] p-8 md:p-12 transition-all duration-500 hover:border-purple-500/50 hover:bg-white/10 hover:shadow-[0_20px_60px_rgba(124,58,237,0.2)] relative overflow-hidden">
                     <div class="absolute -top-24 -right-24 w-48 h-48 bg-purple-600/10 blur-3xl rounded-full group-hover:bg-purple-600/20 transition-all duration-500"></div>
@@ -920,6 +920,37 @@
                         </a>
                     </div>
                 </div>
+
+                <!-- Deepak's Card -->
+                <div class="group bg-white/5 backdrop-blur-2xl border border-white/10 rounded-[3rem] p-8 md:p-12 transition-all duration-500 hover:border-emerald-500/50 hover:bg-white/10 hover:shadow-[0_20px_60px_rgba(16,185,129,0.2)] relative overflow-hidden">
+                    <div class="absolute -top-24 -right-24 w-48 h-48 bg-emerald-600/10 blur-3xl rounded-full group-hover:bg-emerald-600/20 transition-all duration-500"></div>
+                    
+                    <div class="flex flex-col sm:flex-row items-center gap-6 mb-8 text-center sm:text-left">
+                        <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center text-4xl shadow-2xl shadow-emerald-500/40 group-hover:rotate-6 group-hover:scale-110 transition-all duration-500">
+                            <span class="font-black text-white">D</span>
+                        </div>
+                        <div>
+                            <h3 class="text-4xl font-black text-white mb-1 uppercase tracking-tighter">Deepak</h3>
+                            <p class="text-emerald-400 font-bold text-xs uppercase tracking-[0.2em]">Co-Founder & Strategy</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <a href="tel:+917076613114" class="flex items-center gap-5 bg-black/40 hover:bg-emerald-500/20 p-5 rounded-2xl border border-white/5 hover:border-emerald-500/40 transition-all duration-300 group/link">
+                            <div class="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center group-hover/link:bg-emerald-500 transition-all duration-300">
+                                <i class="fas fa-phone-alt text-emerald-400 group-hover/link:text-white text-lg"></i>
+                            </div>
+                            <span class="text-xl font-black text-gray-100 tracking-tight">+91 70766 13114</span>
+                        </a>
+                        
+                        <a href="mailto:deepaksharma@gmail.com" class="flex items-center gap-5 bg-black/40 hover:bg-green-500/20 p-5 rounded-2xl border border-white/5 hover:border-green-500/40 transition-all duration-300 group/link">
+                            <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center group-hover/link:bg-green-500 transition-all duration-300">
+                                <i class="fas fa-envelope text-green-400 group-hover/link:text-white text-lg"></i>
+                            </div>
+                            <span class="text-base font-bold text-gray-200 truncate max-w-[200px] lg:max-w-full">deepaksharma@gmail.com</span>
+                        </a>
+                    </div>
+                </div>
             </div>
 
             <div class="text-center">
@@ -964,7 +995,7 @@
                 </div>
             </div>
             <div class="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left">
-                <p class="text-gray-500 font-medium text-sm italic">© 2026 ShopNow. Handcrafted by Aryan & Anshuman.</p>
+                <p class="text-gray-500 font-medium text-sm italic">© 2026 ShopNow. Handcrafted by Aryan, Anshuman & Deepak.</p>
                 <div class="flex gap-8 text-xs font-black uppercase tracking-widest text-gray-600">
                     <span class="hover:text-white transition-colors cursor-pointer">Built with Laravel</span>
                     <span class="hover:text-white transition-colors cursor-pointer">Hosted on AWS</span>
@@ -1197,6 +1228,7 @@
             if (!track) return;
             track.innerHTML = '';
             track.style.animation = 'none';
+            track.style.width = '100%'; // Default to 100%
 
             let filteredProducts = productsData;
             
@@ -1269,6 +1301,9 @@
                 
                 track.style.display = 'flex';
                 track.style.flexWrap = 'nowrap';
+                track.style.width = 'max-content';
+                track.style.justifyContent = 'flex-start';
+                track.style.gap = '24px';
                 
                 const duration = Math.max(18, filteredProducts.length * 3.5);
                 void track.offsetWidth; 
@@ -1279,8 +1314,9 @@
                 track.style.display = 'flex';
                 track.style.flexWrap = 'wrap';
                 track.style.justifyContent = 'center';
+                track.style.width = '100%';
                 track.style.gap = '2rem';
-                track.style.padding = '0';
+                track.style.padding = '20px 0';
             }
 
             
@@ -1541,7 +1577,7 @@
         function showQRStep(total) {
             
             const upiString = `upi://pay?pa=shopnow@upi&pn=ShopNow&am=${total}&cu=INR&tn=ShopNow+Order`;
-            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiString)}`;
+            const qrUrl = `https://quickchart.io/qr?text=${encodeURIComponent(upiString)}&size=200`;
             document.getElementById('qrCodeImg').src = qrUrl;
             document.getElementById('qrAmount').innerText = '₹' + total.toLocaleString('en-IN');
             document.getElementById('qrAmountSmall').innerText = total.toLocaleString('en-IN');

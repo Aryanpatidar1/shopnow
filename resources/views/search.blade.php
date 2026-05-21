@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Search Results - ShopNow</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
@@ -125,6 +125,25 @@
             font-size: 0.9rem;
         }
         .toast-show { opacity: 1 !important; transform: translate(-50%, 0) !important; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 20px; }
+
+        /* Light Mode Styles */
+        .light-mode { background: #f5f5f5; color: black; }
+        .light-mode nav { background: rgba(255,255,255,0.9); border-bottom: 1px solid rgba(0,0,0,0.1); }
+        .light-mode h1, .light-mode h2, .light-mode h3, .light-mode h4, .light-mode p, .light-mode span, .light-mode a { color: #111 !important; }
+        .light-mode .product-card { background: rgba(255,255,255,0.9); border: 1px solid rgba(0,0,0,0.1); }
+        .light-mode .bg-white\/5 { background: rgba(0,0,0,0.05) !important; }
+        .light-mode .text-purple-400 { color: #6d28d9 !important; }
+        .light-mode #themeToggle { background: black !important; color: white !important; }
+        .light-mode #cartSidebar { background: rgba(255,255,255,0.9); border-left: 1px solid rgba(0,0,0,0.1); }
+        .light-mode #cartSidebar .bg-black\/80 { background: #f0f0f0 !important; }
+        .light-mode #closeCart { background: black !important; color: white !important; }
+        .light-mode .payment-card { background: white; color: black; }
+        .light-mode .payment-header { background: #f3f4f6; }
     </style>
 </head>
 <body class="overflow-x-hidden min-h-screen flex flex-col">
@@ -135,6 +154,10 @@
         <div class="absolute bottom-[-5%] right-[-5%] w-[600px] h-[600px] bg-pink-500/20 blur-[140px] rounded-full animate-pulse" style="animation-delay: 2s;"></div>
     </div>
 
+    <button id="themeToggle" class="fixed bottom-6 left-6 z-[9999] bg-white text-black w-14 h-14 rounded-full text-2xl shadow-2xl hover:scale-110 transition-all duration-300">
+        🌙
+    </button>
+
     
     <nav class="sticky top-0 z-50 backdrop-blur-2xl bg-black/50 border-b border-white/10">
         <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
@@ -143,6 +166,7 @@
                 <a href="/" class="hover:text-purple-300 transition relative">Home</a>
                 <a href="/#products" class="hover:text-purple-300 transition relative">Products</a>
                 <a href="/#categories" class="hover:text-purple-300 transition relative">Categories</a>
+                <a href="/#contact" class="hover:text-purple-300 transition relative">Contact</a>
             </div>
             <div class="flex items-center gap-4">
                 
@@ -164,14 +188,24 @@
                         </div>
                         <span class="text-sm font-semibold truncate max-w-[100px]">{{ auth()->user()->name }}</span>
                     </div>
+                    <form method="POST" action="{{ route('logout') }}" class="hidden sm:block mr-2">
+                        @csrf
+                        <button type="submit" class="text-sm font-semibold text-gray-400 hover:text-white transition-colors">
+                            Logout
+                        </button>
+                    </form>
                 @else
-                    <a href="{{ route('login') }}" class="text-sm font-bold hover:text-purple-400 transition-colors mr-2">Log in</a>
+                    <div class="hidden sm:flex items-center gap-4 mr-2">
+                        <a href="{{ route('login') }}" class="text-sm font-semibold text-gray-300 hover:text-white transition-colors">Log in</a>
+                        <a href="{{ route('register') }}" class="text-sm font-bold bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2 rounded-full transition-all">Sign up</a>
+                    </div>
                 @endauth
 
-                <div class="relative bg-white/10 hover:bg-white/20 transition-colors p-2.5 rounded-full cursor-pointer flex items-center justify-center group" id="openCartBtn">
-                    <i class="fas fa-shopping-bag text-lg"></i>
-                    <span id="cartCount" class="absolute -top-1 -right-1 bg-purple-500 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full border-2 border-black group-hover:scale-110 transition-transform">0</span>
-                </div>
+                <button id="openCartBtn" class="bg-white text-black font-extrabold flex items-center gap-2 px-5 py-2.5 rounded-full shadow-lg hover:scale-105 transition-all">
+                    <i class="fas fa-shopping-bag text-lg"></i> 
+                    <span class="hidden sm:inline">Cart</span>
+                    <span id="cartCount" class="bg-black text-white text-xs rounded-full px-2 py-0.5 ml-1">0</span>
+                </button>
             </div>
         </div>
     </nav>
@@ -341,10 +375,45 @@
     </div>
 
     
-    <footer class="border-t border-white/10 bg-black py-10 mt-auto">
-        <div class="max-w-7xl mx-auto px-6 text-center">
-            <h2 class="text-2xl font-black tracking-tighter mb-4">ShopNow</h2>
-            <p class="text-gray-500 font-medium text-sm italic">© 2026 ShopNow. The Future of Ecommerce.</p>
+    <footer class="border-t border-white/5 bg-black/60 backdrop-blur-3xl pt-20 pb-10 mt-auto">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16 text-left">
+                <div class="md:col-span-2">
+                    <h2 class="text-4xl font-black tracking-tighter mb-6 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">ShopNow</h2>
+                    <p class="text-gray-400 max-w-sm mb-8 text-lg font-medium">Redefining the digital shopping experience with premium products and seamless technology.</p>
+                    <div class="flex gap-4">
+                        <a href="https://www.linkedin.com/in/aryan-patidar-03239b295" target="_blank" class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center hover:bg-blue-600 transition-all duration-300 group shadow-lg shadow-blue-600/20"><i class="fab fa-linkedin-in text-xl text-gray-400 group-hover:text-white"></i></a>
+                        <a href="https://github.com/Aryanpatidar1" target="_blank" class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center hover:bg-white transition-all duration-300 group shadow-lg shadow-white/10"><i class="fab fa-github text-xl text-gray-400 group-hover:text-black"></i></a>
+                        <a href="#" class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center hover:bg-purple-600 transition-all duration-300 group shadow-lg shadow-purple-600/20"><i class="fab fa-instagram text-xl text-gray-400 group-hover:text-white"></i></a>
+                        <a href="#" class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center hover:bg-blue-400 transition-all duration-300 group shadow-lg shadow-blue-400/20"><i class="fab fa-twitter text-xl text-gray-400 group-hover:text-white"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-white font-black uppercase tracking-widest text-sm mb-6">Quick Links</h4>
+                    <ul class="space-y-4 text-gray-400 font-bold">
+                        <li><a href="/#home" class="hover:text-purple-400 transition-colors">Home</a></li>
+                        <li><a href="/#products" class="hover:text-purple-400 transition-colors">Trending</a></li>
+                        <li><a href="/#categories" class="hover:text-purple-400 transition-colors">Collections</a></li>
+                        <li><a href="/#contact" class="hover:text-purple-400 transition-colors">Our Team</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-black uppercase tracking-widest text-sm mb-6">Support</h4>
+                    <ul class="space-y-4 text-gray-400 font-bold">
+                        <li><a href="#" class="hover:text-pink-400 transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-pink-400 transition-colors">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-pink-400 transition-colors">Refund Policy</a></li>
+                        <li><a href="#" class="hover:text-pink-400 transition-colors">Shipping Info</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left">
+                <p class="text-gray-500 font-medium text-sm italic">© 2026 ShopNow. Handcrafted by Aryan, Anshuman & Deepak.</p>
+                <div class="flex gap-8 text-xs font-black uppercase tracking-widest text-gray-600">
+                    <span class="hover:text-white transition-colors cursor-pointer">Built with Laravel</span>
+                    <span class="hover:text-white transition-colors cursor-pointer">Hosted on AWS</span>
+                </div>
+            </div>
         </div>
     </footer>
 
@@ -493,7 +562,7 @@
         let qrTimerInterval = null;
         function showQRStep(total) {
             const upiString = `upi://pay?pa=shopnow@upi&pn=ShopNow&am=${total}&cu=INR&tn=ShopNow+Order`;
-            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiString)}`;
+            const qrUrl = `https://quickchart.io/qr?text=${encodeURIComponent(upiString)}&size=200`;
             document.getElementById('qrCodeImg').src = qrUrl;
             document.getElementById('qrAmount').innerText = '₹' + total.toLocaleString('en-IN');
             document.getElementById('qrAmountSmall').innerText = total.toLocaleString('en-IN');
@@ -566,6 +635,25 @@
         }
 
         updateCartUI();
+
+        // Theme Toggle Script (Consistent with Home page)
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        if (localStorage.getItem('shop_theme') === 'light') {
+            body.classList.add('light-mode');
+            themeToggle.innerText = '🌞';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('light-mode');
+            const isLight = body.classList.contains('light-mode');
+            localStorage.setItem('shop_theme', isLight ? 'light' : 'dark');
+            themeToggle.innerText = isLight ? '🌞' : '🌙';
+            if (typeof showToast === 'function') {
+                showToast(isLight ? "☀ Light Mode Enabled" : "🌙 Dark Mode Enabled");
+            }
+        });
     </script>
 </body>
 </html>
